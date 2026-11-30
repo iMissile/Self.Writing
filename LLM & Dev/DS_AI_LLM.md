@@ -1,3 +1,7 @@
+# 30.11.2026
+## ChatGPT / Codex — custom agents (subagents)
+- [Subagents / App custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents?surface=app#app-custom-agents)
+
 ## ChatGPT Desktop: отключение автозапуска в Windows
 
 [disable-chatgpt-autostart.ps1](ChatGPT_tweaks/disable-chatgpt-autostart.ps1) отключает для текущего пользователя StartupTask Store-приложения `OpenAI.Codex`: ищет его записи в `HKCU` и устанавливает `State = 0` и `LastDisabledTime`. Права администратора не нужны. После этого ChatGPT можно запускать вручную после подключения VPN. После обновления или переустановки приложения настройку стоит проверить повторно.
