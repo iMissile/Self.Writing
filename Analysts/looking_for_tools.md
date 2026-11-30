@@ -49,6 +49,7 @@ http://www.worldtimebuddy.com/
 ### 2019
 - [What are the best Markdown editors for Windows?](https://www.slant.co/topics/1852/~best-markdown-editors-for-windows)
 - [Typora](https://typora.io/)
+- [Markdown Monster](https://markdownmonster.west-wind.com/) — платный Markdown-редактор для Windows (West Wind).
 
 ### До 2019
 1. [SmartDown](aflava.com)

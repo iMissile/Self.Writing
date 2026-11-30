@@ -485,6 +485,7 @@ Far.exe /import settings.cfg
 - [Windhawk](https://windhawk.net/). The customization marketplace for Windows and programs
 	- «Better file sizes in Explorer» - Показываем размеры папок в Проводнике Windows 11
 - [Typora](https://typora.io/) Markdown Editor
+- [Markdown Monster](https://markdownmonster.west-wind.com/) — платный Markdown-редактор для Windows (West Wind).
 - OSS: [Oryx](https://github.com/wmahfoudh/oryx), [Zettlr](https://www.zettlr.com/), [Joplin](https://joplinapp.org/) — см. «Open-source замены платного софта».
 
 ## Tips
