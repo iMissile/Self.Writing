@@ -898,6 +898,7 @@ https://chocolatey.org/packages/openconnect-gui
 - [Привязка мыши(клавиатуры) logitech (не unifying) к не родному донглу](https://www.cyberforum.ru/mouses/thread2600706.html)
 
 ## Photoshop
+- OSS редакторы (PSD): [Patchy](https://github.com/SethRobinson/Patchy), [PhotoCraft](https://photocraft.im/) — см. «Open-source замены платного софта» → Фото и изображения.
 - OSS каталог/просмотр: [digiKam](https://www.digikam.org/), [nomacs](https://nomacs.org/) — см. «Open-source замены платного софта».
 - COOL! [20 Free Spray Paint Photoshop Brushes with Splatters & Drips](https://blog.spoongraphics.co.uk/freebies/20-free-spray-paint-photoshop-brushes-with-splatters-drips)
 - Descreen/Remove pattern [Pattern Suppressor v2.7](http://ft.rognemedia.no/) Free tool for easily removing repeating patterns using Photoshop. Based on FFT
@@ -1036,6 +1037,7 @@ Slight correction to a previous answer. And if you tab out of this one and lose 
 - [Password Agent]()
 - [PDFsam Basic](https://pdfsam.org/pdfsam-basic/) - a free, open source, multi-platform software designed to split, merge, extract pages, mix and rotate PDF files.
 - [Photoshop 2015]()
+- OSS: [Patchy](https://github.com/SethRobinson/Patchy), [PhotoCraft](https://photocraft.im/) — см. «Open-source замены» → Фото и изображения.
 - [Plex Media Server]()
 - [Postman]()
 - [PowerGREP 4]()
@@ -1150,6 +1152,8 @@ Reach, Submarine, связка с VcXsrv/MSYS2) — см. `# Remote Access`.
 - [OpenModelica](https://openmodelica.org/) — Modelica-моделирование (Wolfram System Modeler / коммерческие Modelica IDE).
 
 ## Фото и изображения
+- [Patchy](https://github.com/SethRobinson/Patchy) ([сайт](https://www.rtsoft.com/patchy/), браузер: [patchyimageeditor.com](https://www.patchyimageeditor.com)) — OSS-редактор с упором на PSD/PSB (текст, маски, стили, Smart Objects); Win/macOS/Linux/браузер; game/pixel art, Affinity/Krita/GIMP/ORA, MCP/CLI. Замена Photoshop на повседневный layered-разбор (**01.12.2026**, релиз ~1.45).
+- [PhotoCraft](https://photocraft.im/) ([GitHub `storytold/photocraft`](https://github.com/storytold/photocraft)) — OSS-альтернатива Photoshop на Rust + GPU (wgpu): слои/маски/adjustment layers, PSD round-trip, CLI и MCP; Win/macOS/Linux/FreeBSD/Web; early alpha, MIT/Apache-2.0. Неофициальный community-гайд — скачивать с GitHub Releases.
 - [digiKam](https://www.digikam.org/) — каталог и обработка фото (Lightroom / Luminar на каталог и базовую правку).
 - [nomacs](https://nomacs.org/) — просмотрщик изображений (XnView / IrfanView / штатный Photos).
 
