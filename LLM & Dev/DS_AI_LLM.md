@@ -1,3 +1,11 @@
+# 06.12.2026
+## Dyad
+- [Dyad](https://www.dyad.sh/) — локальный open-source AI app builder (десктоп): Lovable / v0 / Bolt / Replit, но на своей машине. Свои ключи и модели (OpenAI, Anthropic, Google, Ollama, LM Studio), код свой (Next.js), Supabase или Neon, деплой в GitHub и Vercel, MCP. Без регистрации; Pro/Max — кредиты. Репозиторий: [dyad-sh/dyad](https://github.com/dyad-sh/dyad) (Apache 2.0 вне `src/pro`; `src/pro` — Functional Source License). Windows, macOS, Linux. Автор Will Chen.
+
+# 03.12.2026
+## Skills
+- [AI Skills for Real Engineers](https://www.aihero.dev/skills) — набор agent skills Matt Pocock (aihero.dev): идея→ship (`/grill-me`, `/to-prd`, `/to-issues`, `/tdd`, `/triage` и др.), установка `npx skills@latest add mattpocock/skills` или плагин Claude Code `mattpocock-skills`. Исходники: [mattpocock/skills](https://github.com/mattpocock/skills). Локальный гайд по установке тройки grill: `useful_rules/grill-with-docs_Codex_OpenCode_Antigravity.md`.
+
 # 30.11.2026
 ## ChatGPT / Codex — custom agents (subagents)
 - [Subagents / App custom agents](https://learn.chatgpt.com/docs/agent-configuration/subagents?surface=app#app-custom-agents)
