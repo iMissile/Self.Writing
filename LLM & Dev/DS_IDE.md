@@ -30,12 +30,13 @@
 - [Cursor]()
 - [Ghostex](https://ghostex.dev/) · [GitHub](https://github.com/maddada/Ghostex) — native ADE (Rust + GPUI, без Electron/Tauri); чат/CLI агентов, редактор, браузер, worktrees, remote, phone; MIT; macOS / Windows / Linux / iOS / Android
 - [TernaryCode](https://ilhamnadhif.github.io/ternarycode/) — компактное native-окно для проектов и coding-агентов (Claude Code, Codex, OpenCode, Antigravity CLI); Inbox по запросам разрешений; MIT; macOS / Windows / Linux
+- [Crude](https://opencrude.github.io/) — ADE для терминала: Jia + дочерние агенты в Git worktrees, LSP (completion/hover/rename), memory сессий, Local History, hunk staging, attach по SSH; ядро живёт после закрытия окна; Apache 2.0; Linux x86-64 / Windows x64 (macOS — из исходников)
 
 ## ADE vs coding-агенты (каталог кандидатов, 24.11.2026)
 
 Два разных класса — не путать:
 
-1. **ADE (Agent Development Environment)** — клиенты/среды *управления* агентами: запускают Codex, Claude Code, OpenCode, Gemini CLI, Pi и др. в одном интерфейсе. Сюда: Ghostex, TernaryCode, Jean, Vibe Kanban, MonoCode, Codeg, ccgui, Sheprd, Construct.
+1. **ADE (Agent Development Environment)** — клиенты/среды *управления* агентами: запускают Codex, Claude Code, OpenCode, Gemini CLI, Pi и др. в одном интерфейсе. Сюда: Ghostex, Crude, TernaryCode, Jean, Vibe Kanban, MonoCode, Codeg, ccgui, Sheprd, Construct.
 2. **Coding-агенты** — самостоятельные движки: сами правят код, вызывают tools, выполняют команды. Сюда: Codewhale, Goose, Codex CLI, opencode-rust, Agent Code, Crab Code, **Pi**, **Mistral Vibe** (не путать с Vibe Kanban).
 
 Для нескольких проектов и агентов приоритетнее **ADE с параллельными сессиями, Git worktrees, visual diff, управлением разрешениями и сохранением контекста**. «Красивый терминал» уже недостаточен. Особенно интересны native Rust/GPUI, а не Electron-оболочки.
@@ -47,6 +48,7 @@
 | Проект | Стек / лицензия | Заметка |
 |---|---|---|
 | [**Ghostex**](https://ghostex.dev/) ([repo](https://github.com/maddada/Ghostex)) | Rust + GPUI, MIT | Первый кандидат на замену TernaryCode: нативный UI, много агентов/проектов, worktrees, diff-review, терминал/редактор/браузер, remote, телефон; Codex / Claude Code / OpenCode / Pi и др. |
+| [**Crude**](https://opencrude.github.io/) | ADE (терминал), Apache-2.0 | Агентная IDE в терминале: Jia планирует, агенты правят в worktrees; LSP на весь проект; memory + Local History; approve команд; core живёт после закрытия окна / SSH attach; Linux + Windows |
 | [**TernaryCode**](https://ilhamnadhif.github.io/ternarycode/) | Rust + egui, MIT | Минимальный native-клиент поверх существующих CLI; Inbox разрешений; без lock-in аккаунтов |
 | [**Jean**](https://github.com/coollabsio/jean) | Tauri 2 + Rust, Apache-2.0 | Параллельная работа по репо: worktree на задачу, review, GitHub, remote Linux; **Windows у авторов пока не полностью протестирован** |
 | [**Vibe Kanban**](https://github.com/BloopAI/vibe-kanban) | Rust backend + Web UI, Apache-2.0 | Диспетчер задач: kanban, агенты в изолированных worktrees, visual diff/комменты, PR, браузер; скорее оркестратор, чем замена терминала. **Не** путать с [Mistral Vibe](https://mistral.ai/products/vibe/) |
@@ -76,6 +78,7 @@ Codewhale — сильный кандидат именно как *движок*
 | Нужно | Предпочтительный выбор |
 |---|---|
 | Нативный Rust GUI для нескольких агентов | **Ghostex** |
+| ADE в терминале (LSP + worktrees + SSH core) | **Crude** |
 | Минимальный клиент над несколькими CLI | **TernaryCode / MonoCode** |
 | Диспетчер задач, worktrees и PR | **Vibe Kanban** |
 | Полноценная среда параллельной разработки | **Jean** |
@@ -90,7 +93,7 @@ Zed — полноценный Rust-редактор с ACP (Codex, Claude, Open
 
 ### 4. Короткий список на практику (Windows 10 + macOS ARM)
 
-**Ghostex, Jean, Vibe Kanban, MonoCode, Codewhale, Pi, Mistral Vibe.**
+**Ghostex, Crude, Jean, Vibe Kanban, MonoCode, Codewhale, Pi, Mistral Vibe.**
 
 Критерии при пробе:
 - реальные независимые процессы агентов;
