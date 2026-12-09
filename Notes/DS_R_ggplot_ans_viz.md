@@ -43,6 +43,26 @@ extrafont::font_import()
 You must import the system fonts using the command:
 `font_import(paths = NULL, recursive = TRUE, prompt = TRUE, pattern = NULL)`. If you have a lot of fonts, this solution will take a long time. Use `pattern = "Times"` or something to reduce the number of fonts loaded
 
+# Palette & colours
+## 07.12.2026 — закладки (проверено)
+Подборка из bookmarks «Palette & colours»; ссылки открыты, содержание совпадает с названием.
+- [CARTOColors](https://carto.com/carto-colors/) — sequential / diverging / qualitative схемы для карт; копирование палитр и подсказки по контрасту с light/dark basemap.
+- [Category Colors](https://categorycolors.com/) — генератор категориальных палитр с оптимизацией, превью на чартах и экспортом; пресеты и известные схемы (Okabe–Ito, Tableau 10).
+- [R Color Palettes](https://emilhvitfeldt.github.io/r-color-palettes/) — витрина R-палитр Emil Hvitfeldt; сейчас основной акцент на discrete.
+- [ColorBrewer 2.0](https://colorbrewer2.org/) — выбор палитр для карт с экспортом в ASE, GIMP, JS, CSS.
+- [colorspace](https://colorspace.r-forge.r-project.org/) — HCL-палитры, проверка CVD, ggplot2-scales и интерактивные утилиты пакета colorspace.
+- [Coolors](https://coolors.co/) — быстрый генератор цветовых схем, в т. ч. color-blind friendly; есть Adobe extension.
+- [Data Color Picker](https://learnui.design/tools/data-color-picker.html) — визуально равноудалённые categorical / single-hue / divergent шкалы для дашбордов и карт.
+- [ggsci](https://nanx.me/ggsci/) — палитры ggplot2 «под журналы» (NPG, NEJM, Lancet…) и sci-fi/UI-темы.
+- [HCL Wizard](https://hclwizard.org/) — picker, создание палитр и симуляция дальтонизма на базе colorspace (R/Python); против «радуги».
+- [Observable d3 color schemes](https://observablehq.com/@d3/color-schemes) — ноутбук Mike Bostock по d3-scale-chromatic. Прямой HTTP иногда упирается в Vercel Security Checkpoint.
+- [Palette Picker](https://emilhvitfeldt.github.io/r-color-palettes/discrete.html) — интерактивный каталог ~2300+ discrete-палитр по пакетам и типам (qual/seq/div).
+- [paletteer](https://emilhvitfeldt.github.io/paletteer/) — единый интерфейс к тысячам палитр из десятков R-пакетов + ggplot2-scales.
+- [Paul Tol colour schemes](https://sronpersonalpages.nl/~pault/) — научные qualitative/diverging/sequential схемы, CVD-safe, с координатами и Python-кодом.
+- [Python Graph Gallery — colors](https://python-graph-gallery.com/python-colors/) — гайд по цветам в Matplotlib + pypalettes (~2500 палитр) и finder.
+- [Regenbogen](https://simson.io/regenbogen/) — веб-витрина палитр в духе paletteer / r-color-palettes (MetBrewer, ggsci, MoMAColors…).
+- [Scientific colour maps (Crameri)](https://www.fabiocrameri.ch/colourmaps/) — perceptually uniform / CVD-friendly карты (batlow и др.), v9.0, много форматов (Python, R, GMT…).
+
 # ggplot
 - [ggplot2 4.0.0](https://www.tidyverse.org/blog/2025/09/ggplot2-4-0-0/)
 - [ggplot2 4.0.0: Styling](https://tidyverse.org/blog/2025/10/ggplot2-styling/)
