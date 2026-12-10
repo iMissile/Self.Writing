@@ -57,6 +57,7 @@
 | [**Desktop CC GUI (ccgui)**](https://github.com/zhukunpenglinyutong/desktop-cc-gui) | Tauri + Rust, MIT | Унифицированный чат для многих CLI-движков: адаптеры протоколов, stream tool calls, история, Git-панель, редактор |
 | [**Sheprd**](https://github.com/sheprd-labs/sheprd) | Rust / GPUI | Терминальные процессы живут после закрытия окна; SSH, worktrees — экспериментальнее |
 | [**Construct**](https://github.com/construct-worlds/construct) | Rust TUI + daemon | Daemon-backed сессии, межагентное взаимодействие, восстановление после разрыва SSH — тоже экспериментальнее |
+| [**OpenCode Rune**](https://github.com/anomalyco/opencode-rune) | Rust (desktop + crates) | Десктопный клиент OpenCode (Rune) и встраиваемые Rust-крейты сессий Rune от `anomalyco` |
 
 ### 2. Coding-агенты (замены / родственники OpenCode)
 
@@ -67,7 +68,7 @@
 | [**Mistral Vibe**](https://mistral.ai/products/vibe/) | продукт Mistral (бывш. Le Chat) | Coding-агент + chat: long-horizon задачи, CLI / VS Code·JetBrains·Zed через ACP, remote agents + teleport в CLI, MCP/connectors; планы Free/Pro/Team/Enterprise. **Не** Vibe Kanban |
 | [**Goose**](https://github.com/aaif-goose/goose) | Rust, Apache-2.0 | Универсальная агентная платформа: MCP, desktop + CLI + ACP |
 | [**Codex CLI**](https://github.com/openai/codex) | Rust, Apache-2.0 | Зрелый терминальный агент OpenAI |
-| [**opencode-rust**](https://github.com/vakandi/opencode-rust) | Rust, MIT | Независимая реализация OpenCode: CLI, TUI, HTTP, MCP, LSP |
+| [**opencode-rust**](https://vakandi.github.io/opencode-rust/) ([repo](https://github.com/vakandi/opencode-rust)) | Rust, MIT | Нативный порт OpenCode без Docker (`opr` / `opencode`): TUI, run, HTTP, Web, ACP; история в SQLite, 22 встроенных tool + MCP, LSP |
 | [**Agent Code**](https://github.com/avala-ai/agent-code) | Rust, MIT | Fullscreen TUI, несколько провайдеров, ACP, headless |
 | [**Crab Code**](https://github.com/lingcoder/crab-code) | Rust, MIT | Модель работы близка к Claude Code: tools и разрешения |
 
