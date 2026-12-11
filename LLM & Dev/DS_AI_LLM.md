@@ -1,3 +1,13 @@
+# 11.12.2026
+## Nano Banana 3: promptable visual perception
+- [Promptable Visual Perception with Nano Banana 3](https://aistudio.google.com/learn/visual-perception-with-nano-banana-3) (Google DeepMind, AI Studio Learn) — image-generation модель `gemini-nano-banana-3` сама выдаёт 2D-сегментацию (semantic / instance / referring), метрическую глубину и нормали поверхностей как пиксельно выровненные RGB-карты; из них детерминированно декодируются маски, depth и normals. Управление естественным языком, без отдельных специализированных декодеров.
+- Как работает: в промпте задаётся RGB-контракт (цвета на чёрном для масок, RGB→метрика для глубины, XYZ→RGB для нормалей), вызов с `mime_type="image/png"` (lossless обязательно), затем постобработка. API: Gemini Interactions API, `response_format` с `image_size` 1K/2K, `thinking_level` minimal/medium/high.
+- Промпт меняет трактовку 3D-геометрии: убрать объект из-под переднего плана, нормали зеркала как плоскости vs. отражённой сцены, глубина «через стекло» vs. до стекла, картина как плоскость vs. нарисованная сцена.
+- Заявлено zero-shot SOTA на части бенчмарков: сегментация (DIS-VD, RefCOCOg, Cityscapes, PBench, SA-Co/Gold), нормали (MPI Sintel), глубина почти везде уступает специалистам (Depth Pro 2, UniDepth, MoGe-3). Метрическая глубина без выравнивания заметно слабее (например, KITTI, NYUv2) — оценки вендора, не проверял.
+- Ограничения по самой статье: дрейф от цветовой легенды и остатки текстуры, «летающие пиксели» на силуэтах, медленнее и дороже специалистов — годится для офлайн-разметки, creative/3D-пайплайнов и long-tail запросов, не для real-time.
+- Связка для аудита/разметки: одна модель вместо набора vision-моделей; но для доказательной базы (аудитор) нужна проверка на своих данных, а не ссылка на бенчмарк.
+- Ссылки из статьи: Vision Banana (arXiv:2604.20329), Python Cookbook «Promptable Visual Perception», Visual Perception Studio в AI Studio.
+
 # 06.12.2026
 ## Dyad
 - [Dyad](https://www.dyad.sh/) — локальный open-source AI app builder (десктоп): Lovable / v0 / Bolt / Replit, но на своей машине. Свои ключи и модели (OpenAI, Anthropic, Google, Ollama, LM Studio), код свой (Next.js), Supabase или Neon, деплой в GitHub и Vercel, MCP. Без регистрации; Pro/Max — кредиты. Репозиторий: [dyad-sh/dyad](https://github.com/dyad-sh/dyad) (Apache 2.0 вне `src/pro`; `src/pro` — Functional Source License). Windows, macOS, Linux. Автор Will Chen.
