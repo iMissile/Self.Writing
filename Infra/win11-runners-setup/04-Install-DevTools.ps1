@@ -381,8 +381,10 @@ if ($Mode -eq 'TeXUser') {
                 'microtype', 'latexmk', 'tikz-cd', 'tikz-3dplot', 'circuitikz', 'chemfig', 'forest', 'animate',
                 'fancyhdr', 'polyglossia'
     function Get-TeXPkgState([string]$Id) {
-        $o = (& $MiktexExe packages info $Id 2>&1 | Out-String)
-        if ($LASTEXITCODE -ne 0) { return 'unknown' }
+        $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try { $o = (& $MiktexExe packages info $Id 2>&1 | Out-String); $rc = $LASTEXITCODE }
+        finally { $ErrorActionPreference = $prevEap }
+        if ($rc -ne 0) { return 'unknown' }
         $m = [regex]::Match($o, '(?m)^isInstalled:\s*(true|false)')
         if (-not $m.Success) { return 'unknown' }
         if ($m.Groups[1].Value -eq 'true') { 'installed' } else { 'missing' }
@@ -390,11 +392,17 @@ if ($Mode -eq 'TeXUser') {
     function Install-TeXPkgs([string[]]$Ids) {
         foreach ($p in $Ids) {
             $s = Get-TeXPkgState $p
-            if ($s -eq 'missing') { & $MiktexExe packages install $p 2>&1 | Out-Host }
+            if ($s -eq 'missing') {
+                $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+                try { & $MiktexExe packages install $p 2>&1 | ForEach-Object { "$_" } | Out-Host }
+                finally { $ErrorActionPreference = $prevEap }
+            }
             [pscustomobject]@{ Id = $p; Before = $s; After = (Get-TeXPkgState $p) }
         }
     }
-    & $MiktexExe packages update-package-database 2>&1 | Out-Host
+    $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+    try { & $MiktexExe packages update-package-database 2>&1 | ForEach-Object { "$_" } | Out-Host }
+    finally { $ErrorActionPreference = $prevEap }
     $req = @(Install-TeXPkgs $required)
     $bad = @($req | Where-Object After -ne 'installed')
     Add-Result 'MIKTEX_REQUIRED' $(if ($bad) { 'FAIL' } else { 'PASS' }) $(
@@ -418,8 +426,9 @@ if ($Mode -eq 'TeXUser') {
             '\documentclass[tikz]{standalone}', '\begin{document}', '\begin{tikzpicture}',
             '\node[draw] {pass};', '\end{tikzpicture}', '\end{document}')
         Push-Location $dir
+        $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { & "$MiKTeXBin\xelatex.exe" --disable-installer -interaction=nonstopmode -halt-on-error smoke.tex 2>&1 | Out-Null }
-        finally { Pop-Location }
+        finally { $ErrorActionPreference = $prevEap; Pop-Location }
         if (-not (Test-Path "$dir\smoke.pdf")) { throw 'no smoke.pdf' }
         $pop = [Environment]::GetEnvironmentVariable('POPPLER_BIN', 'Machine')
         $txt = (& "$pop\pdftotext.exe" "$dir\smoke.pdf" - | Out-String).Trim()
