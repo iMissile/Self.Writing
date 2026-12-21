@@ -23,7 +23,10 @@
 param(
     [ValidateSet('Audit', 'Install', 'TeXUser')][string]$Mode = 'Audit',
     [string]$ExpectedComputerName,
-    [switch]$SkipOptionalTeXPackages
+    [switch]$SkipOptionalTeXPackages,
+    # Пустой RemoteRepository = MiKTeX сам выбирает зеркало; 21.12.2026 он выбрал
+    # ctan.mirror.twds.com.tw с истёкшим сертификатом (curl 35, SEC_E_CERT_EXPIRED).
+    [string]$TeXRepository = 'https://ftp.fau.de/ctan/systems/win32/miktex/tm/packages/'
 )
 $ErrorActionPreference = 'Stop'
 $ProgressPreference = 'SilentlyContinue'
@@ -373,6 +376,10 @@ if ($Mode -eq 'TeXUser') {
     & $initexmf --set-config-value=[MPM]AutoInstall=0 | Out-Null
     $ai = (& $initexmf --show-config-value=[MPM]AutoInstall | Out-String).Trim()
     Add-Result 'MIKTEX_AUTOINSTALL' $(if ($ai -eq '0') { 'PASS' } else { 'FAIL' }) "AutoInstall=$ai"
+
+    & $initexmf "--set-config-value=[MPM]RemoteRepository=$TeXRepository" | Out-Null
+    $repo = (& $initexmf --show-config-value=[MPM]RemoteRepository | Out-String).Trim()
+    Add-Result 'MIKTEX_REPOSITORY' $(if ($repo -eq $TeXRepository) { 'PASS' } else { 'FAIL' }) "RemoteRepository=$repo"
 
     # Состояние пакета — из `miktex packages info` (строка «isInstalled: true|false»; неизвестный
     # id — exit 1). Уже стоящий пакет повторно не ставится: MiKTeX считает это ошибкой.

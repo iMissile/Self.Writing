@@ -637,6 +637,8 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 | Inno Setup «не найден» после установки | `ISCC.exe` не печатает версию отдельным ключом | Detect — первая строка `ISCC.exe /?`, Match — `Inno Setup 6*` |
 | MiKTeX оборвался на ~880 файлах | процесс умер вместе с SSH-сессией | `--unattended --shared --auto-install=no` с явными `--common-install/config/data`; длительные шаги — одной командой, ход смотреть `tools/Watch-Install.ps1` |
 | Кириллица в выводе/скриптах искажена | PS 5.1 читает файл без BOM как ANSI | все `.ps1` — UTF-8 с BOM и CRLF |
+| TeXUser обрывается на `miktex packages install` (`NativeCommandError`) | stderr `miktex.exe` при `ErrorActionPreference=Stop` | вызовы `miktex`/`xelatex` локально под `Continue`, решение по `isInstalled` и `$LASTEXITCODE` |
+| `Sorry, but: SSL connect error` (curl 35) на `dejavu`, `microtype`, `miktex-zzdb1` | пустой `[MPM]RemoteRepository` — MiKTeX сам выбрал `ctan.mirror.twds.com.tw`, у которого **истёк сертификат** (`SEC_E_CERT_EXPIRED`); проверка TLS работает верно. Вероятно, это и есть причина прежних сбоев `microtype` / `latexmk` из раздела 6.1 | `-TeXRepository` (по умолчанию `https://ftp.fau.de/ctan/systems/win32/miktex/tm/packages/`) пишется в `[MPM]RemoteRepository` и читается обратно (`MIKTEX_REPOSITORY`); SSL не отключается. 21.12.2026 с хоста отдавали файл с кодом 200: `ftp.fau.de`, `mirror.init7.net`, `mirror.truenetwork.ru`, `ftp.gwdg.de`, `mirrors.mit.edu`, `ctan.math.utah.edu` |
 | SSH рвётся на обмене баннером, порты «открыты» | туннель Happ на рабочей станции перехватывает трафик | постоянный маршрут Windows `/32` через офисный шлюз, Happ не трогается (`New_Windows.md`) |
 
 ### 13.4. Фактическая приёмка
@@ -645,9 +647,9 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 |---|---|
 | `Install` | **PASS**: 23/23 компонента OK (+ WebView2, OpenSSH), `RUST_MSVC_SMOKE`, `NSIS_SMOKE`, `INNO_SMOKE` — PASS, exit 0 |
 | Регистрация + `03-Test` | **PASS**: `win11-tikzarium`, `win11-flowbridge`, `win11-whereisit` — `READY / Running / Auto / .\admin`, `LOCAL_READY_PASS` |
-| `TeXUser` | **не выполнен** (на хосте нет `%LOCALAPPDATA%\ThreeRunnersDevTools`) |
+| `TeXUser` | **PASS** (RDP, неповышенный PS, `report-TeXUser-20261221-184029.json`): `MIKTEX_AUTOINSTALL`, `MIKTEX_REQUIRED` (доустановлен `dejavu`), `TEX_PDF_SMOKE` — PASS; `MIKTEX_OPTIONAL` — DEFERRED: `beamer`, `microtype`, `tikz-3dplot` (зеркало с истёкшим сертификатом, см. 13.3) |
 | GitHub Online/Idle ×3 | не подтверждено |
 | trusted `workflow_dispatch` ×3, `TOOL_FOUND` внутри job | не выполнено; службы стартовали после Install, но без перезагрузки Windows — см. раздел 7 |
 | Старые службы на `VM-326272` | остановить после `-Replace` |
 
-Критерий закрытия — тот же, что выше: `Install PASS` + `TeXUser PASS` + `Online/Idle ×3` + `workflow_dispatch PASS ×3`. На 21.12.2026 выполнен только первый.
+Критерий закрытия — тот же, что выше: `Install PASS` + `TeXUser PASS` + `Online/Idle ×3` + `workflow_dispatch PASS ×3`. На 21.12.2026 выполнены первые два.
