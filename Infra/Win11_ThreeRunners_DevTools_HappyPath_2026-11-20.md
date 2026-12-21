@@ -568,3 +568,86 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 ---
 
 **Критерий закрытия happy path:** не «один раз смогли установить Rust», а **`Install PASS` + `TeXUser PASS` + `GitHub Online/Idle ×3` + `trusted workflow_dispatch PASS ×3`**. В рамках приведённых логов первые **два** условия выполнены; остальные нельзя объявлять пройденными без новых подтверждений.
+
+## 13. Пересборка комплекта и прогон на `178.171.122.151` (21.12.2026)
+
+Хост `VM-15971F09-E44` (`178.171.122.151`, Win11 сборка 26200, учётная запись `Admin`) заменяет `VM-326272`: те же имена и метки runner'ов, регистрация с `-Replace`. Порядок шагов и SSH-доступ — в `Win11_GitHub_Runners_Happy_Path_2026-11-20.md`, раздел 1.1.
+
+### 13.1. Что заменено
+
+`Setup-ThreeRunners-DevTools-v1.5.ps1` и `Install/Test-Win11Runners.ps1` v1.3 собраны заново по этому runbook'у в **`Infra/win11-runners-setup/`**:
+
+| Файл | Назначение |
+|---|---|
+| `build-manifest.ps1` | на рабочей станции: последние стабильные версии → `devtools.manifest.json`; `GITHUB_TOKEN` или `gh auth token` против лимита API |
+| `devtools.manifest.json` | единственный источник версий, URL и SHA-256 (включая runner) |
+| `04-Install-DevTools.ps1` | `-Mode Audit` / `Install` (повышенный, можно по SSH) / `TeXUser` (только RDP, неповышенный) |
+| `_common.ps1` | объявление трёх проектов, чтение манифеста (ровно одно совпадение id, иначе останов), загрузка через `curl.exe`, сверка времени |
+
+**Решение о версиях (`keep_compat`):** всё — latest stable, кроме трёх фиксаций, совместимых с проектами: Python **3.13.x** (новые ветки записаны в манифест как `skipped_newer`), Node **24.x LTS**, Inno Setup **6.x**. FAR не ставится.
+
+**Происхождение SHA-256** (`sha_source` в манифесте): `vendor-github-digest` — digest ассета релиза GitHub; `vendor-shasums` — файл сумм поставщика (Node `SHASUMS256.txt`, python.org, `rustup-init.exe.sha256`, miktex.org); `computed` — сумма посчитана при сборке манифеста, и тогда установщик **дополнительно требует действительную подпись Authenticode**.
+
+Версии на 21.12.2026:
+
+| Компонент | Версия | Источник SHA |
+|---|---|---|
+| `runner` | 2.339.1 | vendor-github-digest |
+| `git` | 2.56.1.windows.2 | vendor-github-digest |
+| `pwsh` | 7.7.1 | vendor-github-digest |
+| `gh` | 2.108.0 | vendor-github-digest |
+| `cmake` | 4.5.2 | vendor-github-digest |
+| `sevenzip` | 26.06 | vendor-github-digest |
+| `perl` (Strawberry) | 5.42.3.2 | vendor-github-digest |
+| `innosetup` | 6.7.4 | vendor-github-digest |
+| `poppler` | 26.09.0-0 | vendor-github-digest |
+| `nsis` | 3.13 | vendor-github-digest |
+| `uv` | 0.14.0 | vendor-github-digest |
+| `ripgrep` / `fd` / `fzf` / `zoxide` / `jq` | 16.0.0 / 10.5.2 / 0.76.0 / 0.11.0 / 1.8.2 | vendor-github-digest |
+| `node` | 24.24.0 | vendor-shasums |
+| `python` | 3.13.17 | vendor-shasums |
+| `rustup` | stable | vendor-shasums |
+| `miktex` | 25.12 | vendor-shasums |
+| `nuget` | 8.0.1 | computed + Authenticode |
+| `sqlite` | 3550000 | computed |
+| `vsbuildtools` / `vscode` | stable | computed + Authenticode |
+
+Пути: `C:\DevTools\{PortableCLI, Rust\cargo, Rust\rustup, Python313, NSIS\current, Poppler\current, MiKTeX\install|config|data}`. Логи и JSON-отчёты: `C:\ProgramData\ThreeRunnersDevTools` (Audit/Install), `%LOCALAPPDATA%\ThreeRunnersDevTools` (TeXUser).
+
+### 13.2. Команды
+
+```powershell
+# рабочая станция
+.\build-manifest.ps1                       # → devtools.manifest.json, затем пересчитать SHA256SUMS.txt
+# хост, повышенный сеанс (SSH допустим), одной командой без обрыва сессии
+& 'C:\Setup\win11-runners-setup\04-Install-DevTools.ps1' -Mode Audit
+& 'C:\Setup\win11-runners-setup\04-Install-DevTools.ps1' -Mode Install
+# хост, RDP, НЕповышенный Windows PowerShell 5.1
+& 'C:\Setup\win11-runners-setup\04-Install-DevTools.ps1' -Mode TeXUser
+```
+
+### 13.3. Грабли, найденные при пересборке
+
+| Симптом | Первопричина | Что сделано |
+|---|---|---|
+| Путь к `.pub`/манифесту пуст | в Windows PowerShell 5.1 `$PSScriptRoot` пуст в значениях параметров по умолчанию | путь вычисляется в теле скрипта |
+| `rustc -V`, `cargo` в smoke падают при успехе | при `ErrorActionPreference=Stop` stderr внешней программы становится исключением | `Get-ExeOutput` и smoke-блоки локально переключают на `Continue` и решают по `$LASTEXITCODE` |
+| Загрузка висит без прогресса | `Invoke-WebRequest` в PS 5.1 | загрузка только через `curl.exe` (`--retry 3`, `--max-time 1800`), при ошибке файл удаляется |
+| SHA rustup не совпал | `.sha256` пришёл как `byte[]`, сумма прочиталась неверно | декодирование байтов; SHA в манифесте исправлен |
+| Inno Setup «не найден» после установки | `ISCC.exe` не печатает версию отдельным ключом | Detect — первая строка `ISCC.exe /?`, Match — `Inno Setup 6*` |
+| MiKTeX оборвался на ~880 файлах | процесс умер вместе с SSH-сессией | `--unattended --shared --auto-install=no` с явными `--common-install/config/data`; длительные шаги — одной командой, ход смотреть `tools/Watch-Install.ps1` |
+| Кириллица в выводе/скриптах искажена | PS 5.1 читает файл без BOM как ANSI | все `.ps1` — UTF-8 с BOM и CRLF |
+| SSH рвётся на обмене баннером, порты «открыты» | туннель Happ на рабочей станции перехватывает трафик | постоянный маршрут Windows `/32` через офисный шлюз, Happ не трогается (`New_Windows.md`) |
+
+### 13.4. Фактическая приёмка
+
+| Gate | Статус на 21.12.2026 |
+|---|---|
+| `Install` | **PASS**: 23/23 компонента OK (+ WebView2, OpenSSH), `RUST_MSVC_SMOKE`, `NSIS_SMOKE`, `INNO_SMOKE` — PASS, exit 0 |
+| Регистрация + `03-Test` | **PASS**: `win11-tikzarium`, `win11-flowbridge`, `win11-whereisit` — `READY / Running / Auto / .\admin`, `LOCAL_READY_PASS` |
+| `TeXUser` | **не выполнен** (на хосте нет `%LOCALAPPDATA%\ThreeRunnersDevTools`) |
+| GitHub Online/Idle ×3 | не подтверждено |
+| trusted `workflow_dispatch` ×3, `TOOL_FOUND` внутри job | не выполнено; службы стартовали после Install, но без перезагрузки Windows — см. раздел 7 |
+| Старые службы на `VM-326272` | остановить после `-Replace` |
+
+Критерий закрытия — тот же, что выше: `Install PASS` + `TeXUser PASS` + `Online/Idle ×3` + `workflow_dispatch PASS ×3`. На 21.12.2026 выполнен только первый.

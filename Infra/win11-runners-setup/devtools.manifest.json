@@ -1,0 +1,218 @@
+{
+  "generated_utc": "2026-12-21T11:46:26.5337956Z",
+  "generated_on": "ISHUTOV-NB1",
+  "pins": "python=3.13.x; node=24.x LTS; innosetup=6.x (решение 21.12.2026); остальное latest stable",
+  "components": [
+    {
+      "id": "runner",
+      "version": "2.339.1",
+      "tag": "v2.339.1",
+      "url": "https://github.com/actions/runner/releases/download/v2.339.1/actions-runner-win-x64-2.339.1.zip",
+      "file": "actions-runner-win-x64-2.339.1.zip",
+      "sha256": "F9DB00513C1FD98332B2A58C3A4DDC9598074E90F729F465C71A3057048EC54D",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "git",
+      "version": "2.56.1.windows.2",
+      "tag": "v2.56.1.windows.2",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.1.windows.2/Git-2.56.1.2-64-bit.exe",
+      "file": "Git-2.56.1.2-64-bit.exe",
+      "sha256": "4666C08263A3D9E2B2631CC27A4B4B4FAC67CE9815470B8FE10219DC09BD8B1F",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "pwsh",
+      "version": "7.7.1",
+      "tag": "v7.7.1",
+      "url": "https://github.com/PowerShell/PowerShell/releases/download/v7.7.1/PowerShell-7.7.1-win-x64.zip",
+      "file": "PowerShell-7.7.1-win-x64.zip",
+      "sha256": "8F4C3878C8DA9A5A599C23294FD585AB3C4269A4EC140CF18B7904CDCA132A48",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "gh",
+      "version": "2.108.0",
+      "tag": "v2.108.0",
+      "url": "https://github.com/cli/cli/releases/download/v2.108.0/gh_2.108.0_windows_amd64.msi",
+      "file": "gh_2.108.0_windows_amd64.msi",
+      "sha256": "1B2C948F86D2735862BA60198E206139B8E1DDFE26E88F14D8278DA8495DFA5C",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "cmake",
+      "version": "4.5.2",
+      "tag": "v4.5.2",
+      "url": "https://github.com/Kitware/CMake/releases/download/v4.5.2/cmake-4.5.2-windows-x86_64.msi",
+      "file": "cmake-4.5.2-windows-x86_64.msi",
+      "sha256": "87E40DF3F28AB18E12F01E5BAA9E76664A6AD2AC0D3D8AA5FD8EC4534676D69E",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "sevenzip",
+      "version": "26.06",
+      "tag": "26.06",
+      "url": "https://github.com/ip7z/7zip/releases/download/26.06/7z2606-x64.msi",
+      "file": "7z2606-x64.msi",
+      "sha256": "6DC822569E777D9A3ECD5FFCBC22B55600AF87E6C5D9810A64E8566CF5A4AF9F",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "perl",
+      "version": "5.42.3.2",
+      "tag": "SP_54232_64bit",
+      "url": "https://github.com/StrawberryPerl/Perl-Dist-Strawberry/releases/download/SP_54232_64bit/strawberry-perl-5.42.3.2-64bit.msi",
+      "file": "strawberry-perl-5.42.3.2-64bit.msi",
+      "sha256": "C6B01FBD169127EACB312008AC87550CF1D1E871CF749CE3C13467EE1E8B446B",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "innosetup",
+      "version": "6.7.4",
+      "tag": "is-6_7_4",
+      "url": "https://github.com/jrsoftware/issrc/releases/download/is-6_7_4/innosetup-6.7.4.exe",
+      "file": "innosetup-6.7.4.exe",
+      "sha256": "A549929319F9120716677C685535CA4671E4B937B5FDC87E2585F32D8EB30E8C",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "poppler",
+      "version": "26.09.0-0",
+      "tag": "v26.09.0-0",
+      "url": "https://github.com/oschwartz10612/poppler-windows/releases/download/v26.09.0-0/Release-26.09.0-0.zip",
+      "file": "Release-26.09.0-0.zip",
+      "sha256": "7A6F256A0DDF7536182246A5733331BF4677CBCC34F4663774947AD34556C8D0",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "nsis",
+      "version": "3.13",
+      "tag": "nsis-3.13",
+      "url": "https://github.com/tauri-apps/binary-releases/releases/download/nsis-3.13/nsis-3.13.zip",
+      "file": "nsis-3.13.zip",
+      "sha256": "BA63DFFC4410EE89193E1CB5A41989991BD77C61068DA17E3156D136B7B0B3D8",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "uv",
+      "version": "0.14.0",
+      "tag": "0.14.0",
+      "url": "https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-pc-windows-msvc.zip",
+      "file": "uv-x86_64-pc-windows-msvc.zip",
+      "sha256": "4599E5FCAB7F4EB1C1524C2EAD0A95F825971B5D32015CDC22477193B4B7E27F",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "ripgrep",
+      "version": "16.0.0",
+      "tag": "16.0.0",
+      "url": "https://github.com/BurntSushi/ripgrep/releases/download/16.0.0/ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+      "file": "ripgrep-16.0.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "F418AE83E63046A94A7B5F3A44BF3A169F66E689164856ECEE02547131C73931",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "fd",
+      "version": "10.5.2",
+      "tag": "v10.5.2",
+      "url": "https://github.com/sharkdp/fd/releases/download/v10.5.2/fd-v10.5.2-x86_64-pc-windows-msvc.zip",
+      "file": "fd-v10.5.2-x86_64-pc-windows-msvc.zip",
+      "sha256": "7EDAC75EF96B7E9A01EBB251A21EE86EA365A09ADCFB865F1EC3346A906153B6",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "fzf",
+      "version": "0.76.0",
+      "tag": "v0.76.0",
+      "url": "https://github.com/junegunn/fzf/releases/download/v0.76.0/fzf-0.76.0-windows_amd64.zip",
+      "file": "fzf-0.76.0-windows_amd64.zip",
+      "sha256": "5D6A8AA923A912CA29E06E954387F7FAE12DB33E65D8B3600E370C2657763C42",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "zoxide",
+      "version": "0.11.0",
+      "tag": "v0.11.0",
+      "url": "https://github.com/ajeetdsouza/zoxide/releases/download/v0.11.0/zoxide-0.11.0-x86_64-pc-windows-msvc.zip",
+      "file": "zoxide-0.11.0-x86_64-pc-windows-msvc.zip",
+      "sha256": "CFC6E70F4DAA794502023F90EB810756E678E90C7C98D8B95E55C26DAA25C6E8",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "jq",
+      "version": "1.8.2",
+      "tag": "jq-1.8.2",
+      "url": "https://github.com/jqlang/jq/releases/download/jq-1.8.2/jq-windows-amd64.exe",
+      "file": "jq-windows-amd64.exe",
+      "sha256": "A6FC67FEDAF9128A3309A1E2EBB8B986AECCF70122EE46D2CB4849E423F0C627",
+      "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "node",
+      "version": "24.24.0",
+      "url": "https://nodejs.org/dist/v24.24.0/node-v24.24.0-x64.msi",
+      "file": "node-v24.24.0-x64.msi",
+      "sha256": "50F26AD6F4EDF20C2E85800D344ADDC9C8173B174C2920CB926D4514282622C6",
+      "sha_source": "vendor-shasums"
+    },
+    {
+      "id": "python",
+      "version": "3.13.17",
+      "url": "https://www.python.org/ftp/python/3.13.17/python-3.13.17-amd64.exe",
+      "file": "python-3.13.17-amd64.exe",
+      "sha256": "5DA012101BA2E17113A9A1CD901E9CE1441086F2B7ECB5DE06EC94163899A190",
+      "sha_source": "vendor-shasums",
+      "skipped_newer": [
+        "Python 3.13.18: нет amd64.exe с sha256"
+      ]
+    },
+    {
+      "id": "rustup",
+      "version": "stable",
+      "url": "https://static.rust-lang.org/rustup/dist/x86_64-pc-windows-msvc/rustup-init.exe",
+      "file": "rustup-init.exe",
+      "sha256": "0DC87B5146CAE6CC2F7DD73BA0C44D5937CDBB50B3937D6A5BB3B9A8F303876B",
+      "sha_source": "vendor-shasums"
+    },
+    {
+      "id": "nuget",
+      "version": "8.0.1",
+      "url": "https://dist.nuget.org/win-x86-commandline/v8.0.1/nuget.exe",
+      "file": "nuget.exe",
+      "sha256": "9D5477E6945035F9200391F20E42446590F8EAB173A0FEF5DD34C00E6F2E67B7",
+      "sha_source": "computed"
+    },
+    {
+      "id": "sqlite",
+      "version": "3550000",
+      "url": "https://www.sqlite.org/2026/sqlite-tools-win-x64-3550000.zip",
+      "file": "sqlite-tools-win-x64-3550000.zip",
+      "sha256": "DC37D68B0009281E489531DBD76B078161E5D002A08056EC4F79E6E31542EBFE",
+      "sha_source": "computed"
+    },
+    {
+      "id": "miktex",
+      "version": "25.12",
+      "url": "https://miktex.org/download/ctan/systems/win32/miktex/setup/windows-x64/basic-miktex-25.12-x64.exe",
+      "file": "basic-miktex-25.12-x64.exe",
+      "sha256": "14B42DD9F4B4A7813A8BFD69C8F99316C2888CC4EE26F631F397E163D85D6C62",
+      "sha_source": "vendor-shasums"
+    },
+    {
+      "id": "vsbuildtools",
+      "version": "stable",
+      "url": "https://download.visualstudio.microsoft.com/download/pr/9c7f87fc-cb71-46b9-8031-d25fdb20ff5a/dea6ceb162acfebec31d8e3b64f9e6b03dd7383cc43352061ea8d55217a71129/vs_BuildTools.exe",
+      "file": "vs_buildtools.exe",
+      "sha256": "DEA6CEB162ACFEBEC31D8E3B64F9E6B03DD7383CC43352061EA8D55217A71129",
+      "sha_source": "computed"
+    },
+    {
+      "id": "vscode",
+      "version": "stable",
+      "url": "https://vscode.download.prss.microsoft.com/dbazure/download/stable/5333c1dd678257d8b3d71cbd683e0923ad2d3d0d/VSCodeSetup-x64-1.151.1.exe",
+      "file": "VSCodeSetup-x64-1.151.1.exe",
+      "sha256": "1B9D5C767E96A95AC0353B98574635D33C7E90A0323E51BD4F896FA3277AC40B",
+      "sha_source": "computed"
+    }
+  ]
+}

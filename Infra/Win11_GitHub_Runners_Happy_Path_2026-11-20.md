@@ -33,6 +33,120 @@
 
 **Если на этом хосте три службы уже `READY/Running`, пункты 3–4 не повторять!** Перейти непосредственно к проверке Online/Idle и smoke CI (разделы 5–6).
 
+**Пункт 0 для нового хоста — SSH-доступ по ключу (раздел 1.1).** Один раз через RDP включить OpenSSH Server, дальше все пункты выполнять по SSH с рабочей станции.
+
+## 1.1. SSH-доступ по ключу (добавлено 21.12.2026, хост `178.171.122.151`)
+
+В первой версии runbook'а этого шага не было: работа шла через RDP, а алиас `win11-cloud` в `~/.ssh/config` для `VM-326272` остался незадокументированным.
+
+### Что наблюдалось
+
+- На свежей Windows 11 **OpenSSH Server не установлен**. 21.12.2026 у `178.171.122.151` напрямую (TCP-соединение через `Ethernet`) отвечал только RDP `3389`; `22` и `5985` — нет.
+- **Ложный «порт открыт» под Happ.** `Test-NetConnection` через туннель `happ-xray` показал `True` для 22/3389/5985/5986, но SSH-баннер не пришёл (`Connection timed out during banner exchange`). Под Happ доступность проверять **баннером или входом**, а не TCP-рукопожатием (см. `New_Windows.md`, раздел о Happ).
+- **SSH через Happ не работает и после включения sshd** (3/3 таймаута на баннере), напрямую — 3/3 за ~2,7 с. Happ не трогаем: на рабочей станции постоянный маршрут `route -p add 178.171.122.151 mask 255.255.255.255 10.0.0.254` (офисный шлюз; дома — свой, см. `New_Windows.md`).
+- **Установка OpenSSH.Server через Windows Update заняла ~1,5 ч** вместе с параллельной очередью накопительных обновлений и перезагрузкой; прогресс виден в `C:\Windows\Logs\CBS\CBS.log` (`WULib DownloadProgress`). Не прерывать.
+- **Фактический хост:** `VM-15971f09-e44a-4bdd-9596-69e8020415a6` (NetBIOS `VM-15971F09-E44`), Windows 11 Pro build 26200, учётная запись `Admin`, отпечаток host key `SHA256:hCh73MCddCh19CHhJBRhyKbTs3QQ00YmYVBLgVCQEdQ`. Исходно пояс Pacific Standard Time при верных часах (сдвиг 8,8 с), служба W32Time остановлена; после `01-Preflight-And-Time.ps1 -FixTime -SetUtcTimeZone` — UTC, источник `time.cloudflare.com`, сдвиг 0,9 с. Свободно на `C:` 39,6 ГБ до установки DevTools.
+- Для учётной записи из группы Administrators sshd читает ключ **не** из `~\.ssh\authorized_keys`, а из `C:\ProgramData\ssh\administrators_authorized_keys`, и отвергает его при лишних правах на файле (допустимы только Administrators и SYSTEM).
+
+### Ключ и алиас на рабочей станции
+
+Отдельный ключ под хост: `~/.ssh/win11-runners-ed25519` (ED25519, без парольной фразы — как остальные алиасы с `BatchMode yes`), отпечаток `SHA256:1DCRqwGSyiqc9SJoOORbH88GgP04deDCEaf3pH2AawA`. Резервная копия конфига перед правкой: `~/.ssh/config.before-win11-runners-20261221`.
+
+```text
+Host win11-runners
+    HostName 178.171.122.151
+    User Admin
+    IdentityFile ~/.ssh/win11-runners-ed25519
+    IdentitiesOnly yes
+    BatchMode yes
+    StrictHostKeyChecking accept-new
+    ForwardAgent no
+    ConnectTimeout 10
+    ServerAliveInterval 30
+    ServerAliveCountMax 3
+```
+
+### Комплект скриптов
+
+Канонический экземпляр — **`Infra/win11-runners-setup/`** в этом репозитории (рабочая копия при сборке — `D:\Temp\win11-runners-setup\`); на хосте — `C:\Setup\win11-runners-setup\`. Контрольные суммы — в `SHA256SUMS.txt`. Все `.ps1` в кодировке UTF-8 с BOM и CRLF, синтаксис проверен парсером Windows PowerShell 5.1. Вспомогательные скрипты рабочей станции — `tools/Invoke-Win11.ps1` (удалённый запуск фрагмента через `-EncodedCommand`, UTF-8 вывод) и `tools/Watch-Install.ps1` (ход `04-Install` по транскрипту на хосте: вывод по SSH буферизуется до конца работы скрипта).
+
+| Файл | Где и как | Назначение |
+|---|---|---|
+| `00-Enable-OpenSSH.ps1` | RDP, повышенный PS 5.1, один раз | OpenSSH Server, автозапуск, правило firewall, оболочка по умолчанию — PS 5.1, ключ в `administrators_authorized_keys` с ACL Administrators+SYSTEM; печатает отпечаток host key |
+| `01-Preflight-And-Time.ps1` | SSH | ОС/диск/исходящий 443, W32Time (`-FixTime`), сверка UTC с `api.github.com` (±120 с) |
+| `02-Install-Win11Runners.ps1` | SSH с `-t` (скрытый ввод) | Runner из манифеста (21.12.2026 — 2.339.1) с проверкой SHA-256, запуск `Runner.Listener.exe --version` до токена, регистрация трёх служб; `-Replace` забирает имена у `VM-326272` |
+| `03-Test-Win11Runners.ps1` | SSH | Локальная приёмка `READY/Running/Auto`, учётная запись сверяется по SID |
+| `04-Install-DevTools.ps1` | `Audit`/`Install` — SSH; `TeXUser` — только RDP, неповышенный PS | Замена DevTools v1.5, см. `Win11_ThreeRunners_DevTools_HappyPath_2026-11-20.md`, раздел 13 |
+| `build-manifest.ps1` | рабочая станция | Последние стабильные версии → `devtools.manifest.json` (URL, SHA-256, источник суммы) |
+| `devtools.manifest.json` | — | Единственный источник версий и SHA-256, включая runner |
+| `_common.ps1` | — | Единое объявление проектов, чтение манифеста, проверка времени |
+
+### Порядок
+
+1. **Доставка `00` в RDP.** `mstsc /v:178.171.122.151`, в RDP скопировать через буфер обмена папку в `C:\Setup\win11-runners-setup\` (нужны `00-Enable-OpenSSH.ps1` и `win11-runners-ed25519.pub`).
+2. **Bootstrap в RDP** (повышенный Windows PowerShell 5.1):
+
+   ```powershell
+   Set-ExecutionPolicy -Scope Process Bypass -Force
+   & 'C:\Setup\win11-runners-setup\00-Enable-OpenSSH.ps1'
+   ```
+
+   Ожидается `SSH_BOOTSTRAP_PASS`; записать отпечаток `HostKeyEd25519`.
+3. **Первый вход с рабочей станции** — сверить отпечаток в приглашении с записанным:
+
+   ```powershell
+   ssh -o BatchMode=no win11-runners hostname
+   ```
+
+   Дальше `ssh win11-runners ...` работает без пароля.
+4. **Закрыть вход по паролю** (только после шага 3):
+
+   ```powershell
+   ssh win11-runners "& 'C:\Setup\win11-runners-setup\00-Enable-OpenSSH.ps1' -DisablePasswordAuth"
+   ```
+
+   Ограничить источник: `-AllowFrom <белый IP>`; RDP `3389` — так же по доверенным IP.
+5. **Доставка остального комплекта по SSH:**
+
+   ```powershell
+   scp D:\iwork.GH\Self.Writing\Infra\win11-runners-setup\*.* win11-runners:C:/Setup/win11-runners-setup/
+   ```
+
+   Сверка на хосте (все строки `SHA256SUMS.txt` должны совпасть):
+
+   ```powershell
+   Set-Location C:\Setup\win11-runners-setup
+   Get-Content SHA256SUMS.txt | ForEach-Object { $h,$n = $_ -split '\s+',2; if ((Get-FileHash $n -Algorithm SHA256).Hash -ne $h) { "MISMATCH $n" } }
+   ```
+
+6. **Preflight → регистрация → приёмка:**
+
+   ```powershell
+   ssh win11-runners "& 'C:\Setup\win11-runners-setup\01-Preflight-And-Time.ps1' -FixTime"
+   ssh -t -o BatchMode=no win11-runners "& 'C:\Setup\win11-runners-setup\02-Install-Win11Runners.ps1' -Project all -ExpectedComputerName `$env:COMPUTERNAME -Replace"
+   ssh win11-runners "& 'C:\Setup\win11-runners-setup\03-Test-Win11Runners.ps1'"
+   ```
+
+   Затем Online/Idle в GitHub UI (раздел 5.2). На `VM-326272` после `-Replace` остановить три старые службы, иначе они крутятся с недействительной регистрацией.
+
+**Граница:** SSH-сеанс администратора Windows работает с полным токеном, то есть как повышенная консоль. TeX-фаза DevTools (`-Mode TeXUser`) требует **обычного** токена — её по SSH под `Admin` не выполнять, только в RDP в неповышенном PowerShell.
+
+**Длительные установщики по SSH.** Процесс, запущенный из SSH-сеанса, умирает вместе с сеансом: `basic-miktex` оборвался на ~880 файлах, когда закрылась проверочная сессия. Длительные шаги запускать одной командой и держать сессию до конца; ход смотреть `tools/Watch-Install.ps1` из второй сессии.
+
+### Фактический прогон на `178.171.122.151` (21.12.2026)
+
+| Шаг | Результат |
+|---|---|
+| `00-Enable-OpenSSH.ps1` | `SSH_BOOTSTRAP_PASS` после ~1,5 ч Windows Update + перезагрузки; вход по ключу работает; **вход по паролю пока оставлен** (решение владельца) |
+| `01-Preflight-And-Time.ps1 -FixTime -SetUtcTimeZone` | `PREFLIGHT_PASS`, сдвиг 0,9 с |
+| `04-Install-DevTools.ps1 -Mode Install` | 23/23 компонента OK, `RUST_MSVC_SMOKE` / `NSIS_SMOKE` / `INNO_SMOKE` — PASS (подробно — DevTools-runbook, раздел 13) |
+| `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
+| `03-Test-Win11Runners.ps1` | `3 × READY / Running / Auto / .\admin` — `LOCAL_READY_PASS` |
+| GitHub Online/Idle, smoke workflow | **не подтверждено** — проверить в UI |
+| `04-Install-DevTools.ps1 -Mode TeXUser` | **не выполнен** — в RDP, неповышенный PS |
+
+DevTools ставились **до** регистрации runner'ов, но **после** последней перезагрузки Windows. Runner при `config.cmd` записывает PATH регистрирующего сеанса в `.path`, однако диспетчер служб держит окружение, снятое при загрузке. Видят ли jobs новые инструменты — **не доказано**: проверить `TOOL_FOUND` в smoke workflow; при `TOOL_MISSING` — плановая перезагрузка (она же нужна для приёмки автозапуска, раздел 5.4).
+
 ## 2. Preflight: хост, права, сеть, время
 
 ### 2.1. Кто и где выполняет команды
