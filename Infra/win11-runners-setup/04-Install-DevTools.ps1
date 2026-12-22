@@ -254,6 +254,9 @@ $Recipes = [ordered]@{
         Match   = { param($got, $c) $got -like ('*' + (& $sqliteVer $c.version) + '*') }
         Install = { param($f) Copy-CliExe $f @('sqlite3.exe') }
     }
+    # Typst (TikZarium v1.1.0, Ф1B Волна D): один exe из ZIP в PortableCLI; кэш пакетов
+    # (@preview/cetz) живёт в профиле Admin и засевается первым импорт-компилированием.
+    typst = @{ Detect = { Get-ExeOutput "$CLI\typst.exe" @('--version') }; Install = { param($f) Copy-CliExe $f @('typst.exe') } }
     miktex = @{
         Detect  = { Get-ExeOutput "$MiKTeXBin\miktex.exe" @('--version') }
         # Общая установка в изолированные корни; AutoInstall=0 — пакеты не ставятся молча во время компиляции.
@@ -383,10 +386,15 @@ if ($Mode -eq 'TeXUser') {
 
     # Состояние пакета — из `miktex packages info` (строка «isInstalled: true|false»; неизвестный
     # id — exit 1). Уже стоящий пакет повторно не ставится: MiKTeX считает это ошибкой.
-    $required = 'miktex-xetex-bin-x64-2.9', 'xetex', 'pgf', 'standalone', 'fontspec', 'unicode-math', 'lm-math', 'lm', 'dejavu'
+    # LuaLaTeX-стек TikZarium (Ф1): без lua-uni-algos/luatexbase/ctablestack не собирается lualatex.fmt.
+    $required = 'miktex-xetex-bin-x64-2.9', 'xetex', 'pgf', 'standalone', 'fontspec', 'unicode-math', 'lm-math', 'lm', 'dejavu',
+                'lua-uni-algos', 'luaotfload', 'luatexbase', 'lualibs', 'ctablestack'
+    # Расширенный набор: корпус курсов МГУ (mathtools, tikz-dimline), матрица Doctor
+    # (physics, tikz-timing, mhchem, chemgreek, modiagram, tkz-euclide, tikz-optics, stanli, quantikz), Ф2 UML.
     $optional = 'pgfplots', 'xcolor', 'hyperref', 'babel', 'beamer', 'amsmath', 'geometry', 'booktabs', 'siunitx',
                 'microtype', 'latexmk', 'tikz-cd', 'tikz-3dplot', 'circuitikz', 'chemfig', 'forest', 'animate',
-                'fancyhdr', 'polyglossia'
+                'fancyhdr', 'polyglossia', 'mathtools', 'physics', 'tikz-dimline', 'tikz-timing', 'mhchem',
+                'chemgreek', 'modiagram', 'tkz-euclide', 'tikz-optics', 'stanli', 'quantikz', 'pgf-umlcd', 'pgf-umlsd'
     function Get-TeXPkgState([string]$Id) {
         $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { $o = (& $MiktexExe packages info $Id 2>&1 | Out-String); $rc = $LASTEXITCODE }
@@ -424,6 +432,19 @@ if ($Mode -eq 'TeXUser') {
         Add-Result 'MIKTEX_OPTIONAL' $(if ($ob) { 'DEFERRED' } else { 'PASS' }) $(
             if ($ob) { 'не установлены (сеть/CTAN?): ' + (($ob | ForEach-Object { "$($_.Id)=$($_.After)" }) -join ',') } else { '' })
     }
+
+    # LuaLaTeX: формат lualatex.fmt сам на basic-miktex не появляется — строится явно после пакетов.
+    try {
+        $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
+        try {
+            & "$MiKTeXBin\initexmf.exe" --update-fndb 2>&1 | ForEach-Object { "$_" } | Out-Host
+            & $MiktexExe formats build lualatex --engine luahbtex 2>&1 | ForEach-Object { "$_" } | Out-Host
+            $fmtRc = $LASTEXITCODE
+            $fmtList = (& $MiktexExe formats list 2>&1 | Out-String)
+        } finally { $ErrorActionPreference = $prevEap }
+        $fmtLine = (($fmtList -split "`r?`n") | Where-Object { $_ -match 'lualatex' } | Select-Object -First 1)
+        Add-Result 'LUALATEX_FMT' $(if ($fmtRc -eq 0 -and $fmtLine) { 'PASS' } else { 'FAIL' }) "rc=$fmtRc $fmtLine"
+    } catch { Add-Result 'LUALATEX_FMT' 'FAIL' $_.Exception.Message }
 
     # TikZ → XeLaTeX → PDF → независимый Poppler (не pdftotext из MiKTeX).
     try {

@@ -96,6 +96,8 @@ $e.Add((New-GhEntry 'fd'         'sharkdp/fd'                          '^fd-v[\d
 $e.Add((New-GhEntry 'fzf'        'junegunn/fzf'                        '^fzf-[\d.]+-windows_amd64\.zip$'))
 $e.Add((New-GhEntry 'zoxide'     'ajeetdsouza/zoxide'                  '^zoxide-[\d.]+-x86_64-pc-windows-msvc\.zip$'))
 $e.Add((New-GhEntry 'jq'         'jqlang/jq'                           '^jq-windows-amd64\.exe$'))
+# Typst (TikZarium v1.1.0): ZIP с одним exe; кэш @preview/cetz засевается компиляцией (см. runbook 13.5).
+$e.Add((New-GhEntry 'typst'      'typst/typst'                         '^typst-x86_64-pc-windows-msvc\.zip$'))
 
 # --- Node 24 LTS: SHASUMS256.txt с nodejs.org ---
 $idx = Invoke-RestMethod 'https://nodejs.org/dist/index.json'

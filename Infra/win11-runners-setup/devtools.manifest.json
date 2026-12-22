@@ -213,6 +213,15 @@
       "file": "VSCodeSetup-x64-1.151.1.exe",
       "sha256": "1B9D5C767E96A95AC0353B98574635D33C7E90A0323E51BD4F896FA3277AC40B",
       "sha_source": "computed"
+    },
+    {
+      "id": "typst",
+      "version": "0.15.1",
+      "tag": "v0.15.1",
+      "url": "https://github.com/typst/typst/releases/download/v0.15.1/typst-x86_64-pc-windows-msvc.zip",
+      "file": "typst-x86_64-pc-windows-msvc.zip",
+      "sha256": "19CE3551153C2FE7EE9FA2F95208310C8F4D3209FEDB699E0333FAF8913F6736",
+      "sha_source": "vendor-github-digest"
     }
   ]
 }
