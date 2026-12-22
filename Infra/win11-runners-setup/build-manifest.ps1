@@ -61,7 +61,7 @@ function New-GhEntry([string]$Id, [string]$Repo, [string]$AssetRegex, [string]$T
 
 # -KeepUrl: в манифест пишется исходный URL, а не конечный после редиректа (MiKTeX → случайное
 # зеркало CTAN; в runbook CTAN-зеркала давали timeout). Байты всё равно закреплены SHA-256.
-function New-ComputedEntry([string]$Id, [string]$Version, [string]$Url, [string]$File = $null, [switch]$KeepUrl) {
+function New-ComputedEntry([string]$Id, [string]$Version, [string]$Url, [string]$File = $null, [switch]$KeepUrl, [switch]$UnsignedPinned) {
     $resp = Invoke-WebRequest -Uri $Url -UseBasicParsing -Method Head -MaximumRedirection 10
     # PS 5.1: HttpWebResponse.ResponseUri; PS 7: HttpResponseMessage.RequestMessage.RequestUri.
     $final = [string]$resp.BaseResponse.ResponseUri
@@ -70,10 +70,14 @@ function New-ComputedEntry([string]$Id, [string]$Version, [string]$Url, [string]
     if (-not $File) { $File = [IO.Path]::GetFileName(([uri]$final).AbsolutePath) }
     $path = Join-Path $Scratch $File
     Invoke-WebRequest -Uri $final -UseBasicParsing -OutFile $path
-    [ordered]@{
+    $entry = [ordered]@{
         id = $Id; version = $Version; url = $(if ($KeepUrl) { $Url } else { $final }); file = $File
         sha256 = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash; sha_source = 'computed'
     }
+    # Поставщик не публикует SHA-256 и не подписывает установщик: байты закрепляет только
+    # посчитанная при сборке сумма. Поле объявлено явно, чтобы 04 не требовал Authenticode молча.
+    if ($UnsignedPinned) { $entry['signature'] = 'none-pinned-sha256' }
+    $entry
 }
 
 $e = [Collections.Generic.List[object]]::new()
@@ -101,6 +105,10 @@ $e.Add((New-GhEntry 'typst'      'typst/typst'                         '^typst-x
 # Ghostscript (asy -f pdf): mgs 9.25 из MiKTeX не принимает EPS от asy 3.06 — shipout failed.
 # Тег gs10081 — версия 10.08.1 без точек; Match в 04 сравнивает так же.
 $e.Add((New-GhEntry 'ghostscript' 'ArtifexSoftware/ghostpdl-downloads'  '^gs\d+w64\.exe$'))
+# Standalone Asymptote (TikZarium Ф1B Волна D): miktex-asy 3.06 падает на LaTeX-подписях
+# (plain_Label.asy: 321), внешняя сборка с подписями работает. SourceForge: SHA-256 поставщик
+# не публикует, установщик не подписан — сумма закреплена при сборке (22.12.2026: 3.16).
+$e.Add((New-ComputedEntry 'asymptote' '3.16' 'https://downloads.sourceforge.net/project/asymptote/3.16/asymptote-3.16-setup.exe' 'asymptote-3.16-setup.exe' -KeepUrl -UnsignedPinned))
 
 # --- Node 24 LTS: SHASUMS256.txt с nodejs.org ---
 $idx = Invoke-RestMethod 'https://nodejs.org/dist/index.json'

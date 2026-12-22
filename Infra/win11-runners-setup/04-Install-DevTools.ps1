@@ -124,7 +124,13 @@ function Get-Payload($c) {
     if ($path -match '\.(exe|msi)$') {
         $sig = Get-AuthenticodeSignature -LiteralPath $path
         if ($c.sha_source -eq 'computed' -and $sig.Status -ne 'Valid') {
-            throw "AUTHENTICODE $($c.id): $($sig.Status) — у компонента нет суммы от поставщика, подпись обязательна"
+            # Явное исключение из манифеста: поставщик не подписывает и сумму не публикует,
+            # байты закрепляет только закреплённый SHA-256 (см. signature в манифесте).
+            if ($c.signature -eq 'none-pinned-sha256') {
+                Write-Host "  $($c.file): Authenticode $($sig.Status) — принято по закреплённому SHA-256 (signature=none-pinned-sha256)"
+            } else {
+                throw "AUTHENTICODE $($c.id): $($sig.Status) — у компонента нет суммы от поставщика, подпись обязательна"
+            }
         }
         Write-Host "  $($c.file): SHA OK ($($c.sha_source)); Authenticode $($sig.Status) $($sig.SignerCertificate.Subject)"
     }
@@ -275,6 +281,26 @@ $Recipes = [ordered]@{
                 Copy-Item -LiteralPath $root -Destination "$DT\Ghostscript\current" -Recurse
             } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
             [Environment]::SetEnvironmentVariable('ASYMPTOTE_GS', "$DT\Ghostscript\current\bin\gswin64c.exe", 'Machine')
+        }
+    }
+    # Standalone Asymptote (TikZarium Ф1B Волна D): miktex-asy 3.06 не тянет LaTeX-подписи
+    # (plain_Label.asy: 321), внешняя сборка — работает. Не в PATH: TikZarium берёт asy по
+    # TIKZARIUM_ASY; ASYMPTOTE_DIR обязателен, иначе asy не находит plain.asy.
+    # NSIS-установщик распаковывается 7-Zip, как Ghostscript.
+    asymptote = @{
+        Detect  = { Get-ExeOutput "$DT\Asymptote\current\asy.exe" @('--version') }
+        Install = {
+            param($f)
+            $tmp = Join-Path $env:TEMP ('dt-' + [guid]::NewGuid().ToString('N'))
+            try {
+                Invoke-Exe "$env:ProgramFiles\7-Zip\7z.exe" "x -y -o`"$tmp`" `"$f`"" | Out-Null
+                if (Test-Path "$DT\Asymptote\current") { Remove-Item "$DT\Asymptote\current" -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path "$DT\Asymptote" | Out-Null
+                Copy-Item -LiteralPath $tmp -Destination "$DT\Asymptote\current" -Recurse
+                Remove-Item "$DT\Asymptote\current\`$PLUGINSDIR" -Recurse -Force -ErrorAction SilentlyContinue
+            } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+            [Environment]::SetEnvironmentVariable('ASYMPTOTE_DIR', "$DT\Asymptote\current", 'Machine')
+            [Environment]::SetEnvironmentVariable('TIKZARIUM_ASY', "$DT\Asymptote\current\asy.exe", 'Machine')
         }
     }
     miktex = @{

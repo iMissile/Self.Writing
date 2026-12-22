@@ -231,6 +231,15 @@
       "file": "gs10081w64.exe",
       "sha256": "E661BFBBBBBD3935A5B6F26DD5E5856E3B1434288178A1132BE1CDD5FC28ADB8",
       "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "asymptote",
+      "version": "3.16",
+      "url": "https://downloads.sourceforge.net/project/asymptote/3.16/asymptote-3.16-setup.exe",
+      "file": "asymptote-3.16-setup.exe",
+      "sha256": "00E55F18144C66967BC8C1480A448102683CCF584DA22B7643394CB6953F7CCA",
+      "sha_source": "computed",
+      "signature": "none-pinned-sha256"
     }
   ]
 }
