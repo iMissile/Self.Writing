@@ -143,7 +143,7 @@ Host win11-runners
 | `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
 | `03-Test-Win11Runners.ps1` | `3 × READY / Running / Auto / .\admin` — `LOCAL_READY_PASS` |
 | GitHub Online/Idle (22.12.2026) | **PASS** через `gh api` с рабочей станции: `win11-tikzarium`, `win11-flowbridge`, `win11-whereisit` — все `status=online, busy=false` с метками `self-hosted,Windows,X64,win11-*` |
-| Smoke `workflow_dispatch` ×3 | не выполнен — запустить вручную из `main` по каждому репозиторию |
+| Smoke `workflow_dispatch` ×3 (22.12.2026) | `flowbridge` ([run 50985571122](https://github.com/i-shutov/flowbridge/actions/runs/50985571122)) и `whereisit-ai` ([run 50985575991](https://github.com/i-shutov/whereisit-ai/actions/runs/50985575991)) — **PASS** (`RUNNER_SMOKE_PASS`, инструменты в PATH видны: `cargo`, `rustc`, `git`, `python`, `cmake`, `makensis`, `sqlite3`; `cl`/`msbuild` ожидаемо через `VsDevCmd`). Предварительно в `win11-runner-smoke.yml` обновлён `EXPECTED_COMPUTER`/`EXPECTED_ACCOUNT` с `VM-326272` на `VM-15971F09-E44`. В `tikzarium` ветка [PR #192](https://github.com/i-shutov/tikzarium/pull/192) обновлена, сам PR ещё не смержен в `main` |
 | `04-Install-DevTools.ps1 -Mode TeXUser` | **PASS полностью**: обязательный и дополнительный наборы MiKTeX установлены, `TEX_PDF_SMOKE` PASS, зеркало закреплено за `ftp.fau.de` (DevTools-runbook, 13.3–13.4) |
 | Повторная приёмка после перезагрузки | `03-Test` — `LOCAL_READY_PASS`; `04 -Mode Audit` — `DEVTOOLS_AUDIT_PASS` (23/23 + WebView2 + OpenSSH) |
 | Часовой пояс и время | `Russian Standard Time` (UTC+3); `w32tm /resync /force` OK, сдвиг с GitHub 2,8 с |
