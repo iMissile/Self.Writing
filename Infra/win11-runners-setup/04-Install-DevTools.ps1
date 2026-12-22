@@ -388,13 +388,15 @@ if ($Mode -eq 'TeXUser') {
     # id — exit 1). Уже стоящий пакет повторно не ставится: MiKTeX считает это ошибкой.
     # LuaLaTeX-стек TikZarium (Ф1): без lua-uni-algos/luatexbase/ctablestack не собирается lualatex.fmt.
     $required = 'miktex-xetex-bin-x64-2.9', 'xetex', 'pgf', 'standalone', 'fontspec', 'unicode-math', 'lm-math', 'lm', 'dejavu',
-                'lua-uni-algos', 'luaotfload', 'luatexbase', 'lualibs', 'ctablestack'
+                'lua-uni-algos', 'luaotfload', 'luatexbase', 'lualibs', 'ctablestack',
+                'infwarerr', 'ltxcmds', 'etexcmds', 'kvoptions', 'kvsetkeys', 'kvdefinekeys', 'grfext'
     # Расширенный набор: корпус курсов МГУ (mathtools, tikz-dimline), матрица Doctor
     # (physics, tikz-timing, mhchem, chemgreek, modiagram, tkz-euclide, tikz-optics, stanli, quantikz), Ф2 UML.
     $optional = 'pgfplots', 'xcolor', 'hyperref', 'babel', 'beamer', 'amsmath', 'geometry', 'booktabs', 'siunitx',
                 'microtype', 'latexmk', 'tikz-cd', 'tikz-3dplot', 'circuitikz', 'chemfig', 'forest', 'animate',
                 'fancyhdr', 'polyglossia', 'mathtools', 'physics', 'tikz-dimline', 'tikz-timing', 'mhchem',
-                'chemgreek', 'modiagram', 'tkz-euclide', 'tikz-optics', 'stanli', 'quantikz', 'pgf-umlcd', 'pgf-umlsd'
+                'chemgreek', 'modiagram', 'tkz-euclide', 'tikz-optics', 'stanli', 'quantikz', 'tikz-feynman',
+                'pgfgantt', 'pgf-umlcd', 'pgf-umlsd'
     function Get-TeXPkgState([string]$Id) {
         $prevEap = $ErrorActionPreference; $ErrorActionPreference = 'Continue'
         try { $o = (& $MiktexExe packages info $Id 2>&1 | Out-String); $rc = $LASTEXITCODE }
