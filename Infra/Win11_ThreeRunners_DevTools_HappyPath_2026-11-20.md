@@ -647,7 +647,7 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 |---|---|
 | `Install` | **PASS**: 23/23 компонента OK (+ WebView2, OpenSSH), `RUST_MSVC_SMOKE`, `NSIS_SMOKE`, `INNO_SMOKE` — PASS, exit 0 |
 | Регистрация + `03-Test` | **PASS**: `win11-tikzarium`, `win11-flowbridge`, `win11-whereisit` — `READY / Running / Auto / .\admin`, `LOCAL_READY_PASS` |
-| `TeXUser` | **PASS** (RDP, неповышенный PS, `report-TeXUser-20261221-184029.json`): `MIKTEX_AUTOINSTALL`, `MIKTEX_REQUIRED` (доустановлен `dejavu`), `TEX_PDF_SMOKE` — PASS; `MIKTEX_OPTIONAL` — DEFERRED: `beamer`, `microtype`, `tikz-3dplot` (зеркало с истёкшим сертификатом, см. 13.3) |
+| `TeXUser` | **PASS полностью** (RDP, неповышенный PS): первый прогон `report-TeXUser-20261221-184029.json` — обязательный набор + `TEX_PDF_SMOKE` PASS, дополнительные `beamer`/`microtype`/`tikz-3dplot` DEFERRED из-за зеркала CTAN с истёкшим сертификатом; после закрепления зеркала `ftp.fau.de` повторный прогон `report-TeXUser-20261221-223945.json` — все шаги PASS, включая `MIKTEX_OPTIONAL` и `MIKTEX_REPOSITORY` (см. 13.3) |
 | GitHub Online/Idle ×3 | не подтверждено |
 | trusted `workflow_dispatch` ×3, `TOOL_FOUND` внутри job | не выполнено; службы стартовали после Install, но без перезагрузки Windows — см. раздел 7 |
 | Старые службы на `VM-326272` | остановить после `-Replace` |

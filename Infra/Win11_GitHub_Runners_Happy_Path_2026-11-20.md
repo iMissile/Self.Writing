@@ -143,7 +143,7 @@ Host win11-runners
 | `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
 | `03-Test-Win11Runners.ps1` | `3 × READY / Running / Auto / .\admin` — `LOCAL_READY_PASS` |
 | GitHub Online/Idle, smoke workflow | **не подтверждено** — проверить в UI |
-| `04-Install-DevTools.ps1 -Mode TeXUser` | PASS (обязательный набор + `TEX_PDF_SMOKE`); дополнительные `beamer`, `microtype`, `tikz-3dplot` — DEFERRED из-за зеркала CTAN с истёкшим сертификатом (DevTools-runbook, 13.3) |
+| `04-Install-DevTools.ps1 -Mode TeXUser` | **PASS полностью**: обязательный и дополнительный наборы MiKTeX установлены, `TEX_PDF_SMOKE` PASS, зеркало закреплено за `ftp.fau.de` (DevTools-runbook, 13.3–13.4) |
 | Повторная приёмка после перезагрузки | `03-Test` — `LOCAL_READY_PASS`; `04 -Mode Audit` — `DEVTOOLS_AUDIT_PASS` (23/23 + WebView2 + OpenSSH) |
 | Часовой пояс и время | `Russian Standard Time` (UTC+3); `w32tm /resync /force` OK, сдвиг с GitHub 2,8 с |
 | Перезагрузка владельца (21.12, 14:08 UTC) | сборка 26200.10251, pending reboot снят (`pending.xml` отсутствует); все 3 службы после загрузки — `Running / Automatic` |
