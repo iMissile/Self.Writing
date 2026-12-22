@@ -222,6 +222,15 @@
       "file": "typst-x86_64-pc-windows-msvc.zip",
       "sha256": "19CE3551153C2FE7EE9FA2F95208310C8F4D3209FEDB699E0333FAF8913F6736",
       "sha_source": "vendor-github-digest"
+    },
+    {
+      "id": "ghostscript",
+      "version": "10081",
+      "tag": "gs10081",
+      "url": "https://github.com/ArtifexSoftware/ghostpdl-downloads/releases/download/gs10081/gs10081w64.exe",
+      "file": "gs10081w64.exe",
+      "sha256": "E661BFBBBBBD3935A5B6F26DD5E5856E3B1434288178A1132BE1CDD5FC28ADB8",
+      "sha_source": "vendor-github-digest"
     }
   ]
 }

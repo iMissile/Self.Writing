@@ -98,6 +98,9 @@ $e.Add((New-GhEntry 'zoxide'     'ajeetdsouza/zoxide'                  '^zoxide-
 $e.Add((New-GhEntry 'jq'         'jqlang/jq'                           '^jq-windows-amd64\.exe$'))
 # Typst (TikZarium v1.1.0): ZIP с одним exe; кэш @preview/cetz засевается компиляцией (см. runbook 13.5).
 $e.Add((New-GhEntry 'typst'      'typst/typst'                         '^typst-x86_64-pc-windows-msvc\.zip$'))
+# Ghostscript (asy -f pdf): mgs 9.25 из MiKTeX не принимает EPS от asy 3.06 — shipout failed.
+# Тег gs10081 — версия 10.08.1 без точек; Match в 04 сравнивает так же.
+$e.Add((New-GhEntry 'ghostscript' 'ArtifexSoftware/ghostpdl-downloads'  '^gs\d+w64\.exe$'))
 
 # --- Node 24 LTS: SHASUMS256.txt с nodejs.org ---
 $idx = Invoke-RestMethod 'https://nodejs.org/dist/index.json'

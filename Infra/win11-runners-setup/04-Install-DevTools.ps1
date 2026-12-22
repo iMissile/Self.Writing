@@ -188,8 +188,9 @@ $Recipes = [ordered]@{
         Match   = { param($got, $c) $got -like ('*v' + (($c.version -split '\.')[0..2] -join '.') + '*') }
     }
     innosetup = @{
-        # У ISCC.exe ProductVersion в ресурсах 0.0.0.0; первая строка ISCC.exe /? — 'Inno Setup 6 Command-Line Compiler'.
-        Detect  = { $o = Get-ExeOutput "$PF86\Inno Setup 6\ISCC.exe" @('/?'); if ($o) { ($o -split "`r?`n")[0] } }
+        # У ISCC.exe ProductVersion в ресурсах 0.0.0.0; заголовок 'Inno Setup 6 Command-Line Compiler' и
+        # справка идут в разные потоки, и при 2>&1 первой иногда приходит 'Usage:' — ищется сама строка.
+        Detect  = { $o = Get-ExeOutput "$PF86\Inno Setup 6\ISCC.exe" @('/?'); if ($o) { ($o -split "`r?`n" | Where-Object { $_ -like 'Inno Setup*' } | Select-Object -First 1) } }
         Match   = { param($got, $c) $got -like 'Inno Setup 6*' }
         Install = { param($f) Invoke-Exe $f '/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /ALLUSERS'; Add-MachinePath "$PF86\Inno Setup 6" }
     }
@@ -257,11 +258,36 @@ $Recipes = [ordered]@{
     # Typst (TikZarium v1.1.0, Ф1B Волна D): один exe из ZIP в PortableCLI; кэш пакетов
     # (@preview/cetz) живёт в профиле Admin и засевается первым импорт-компилированием.
     typst = @{ Detect = { Get-ExeOutput "$CLI\typst.exe" @('--version') }; Install = { param($f) Copy-CliExe $f @('typst.exe') } }
+    # Ghostscript для asy -f pdf: без gswin64c asy молча висит на шипауте, а mgs 9.25 из MiKTeX
+    # падает на EPS от asy 3.06. Не в PATH: asy находит его по ASYMPTOTE_GS.
+    # Установщик Artifex с /S по SSH висел >10 мин без единого файла — NSIS-архив распаковывается 7-Zip.
+    ghostscript = @{
+        Detect  = { Get-ExeOutput "$DT\Ghostscript\current\bin\gswin64c.exe" @('--version') }
+        Match   = { param($got, $c) $got -and (($got.Trim() -replace '\.', '') -eq $c.version) }
+        Install = {
+            param($f)
+            $tmp = Join-Path $env:TEMP ('dt-' + [guid]::NewGuid().ToString('N'))
+            try {
+                Invoke-Exe "$env:ProgramFiles\7-Zip\7z.exe" "x -y -o`"$tmp`" `"$f`"" | Out-Null
+                $root = Split-Path (Split-Path (Find-One $tmp 'gswin64c.exe'))
+                if (Test-Path "$DT\Ghostscript\current") { Remove-Item "$DT\Ghostscript\current" -Recurse -Force }
+                New-Item -ItemType Directory -Force -Path "$DT\Ghostscript" | Out-Null
+                Copy-Item -LiteralPath $root -Destination "$DT\Ghostscript\current" -Recurse
+            } finally { Remove-Item -LiteralPath $tmp -Recurse -Force -ErrorAction SilentlyContinue }
+            [Environment]::SetEnvironmentVariable('ASYMPTOTE_GS', "$DT\Ghostscript\current\bin\gswin64c.exe", 'Machine')
+        }
+    }
     miktex = @{
         Detect  = { Get-ExeOutput "$MiKTeXBin\miktex.exe" @('--version') }
+        # Версия установщика — нижняя граница: miktex --admin packages update штатно поднимает
+        # дистрибутив (22.12.2026: 25.12 → 26.5), и точное совпадение толкало бы Install к переустановке.
+        Match   = { param($got, $c) $m = [regex]::Match([string]$got, '\(MiKTeX (\d+\.\d+)\)'); $m.Success -and ([version]$m.Groups[1].Value -ge [version]$c.version) }
         # Общая установка в изолированные корни; AutoInstall=0 — пакеты не ставятся молча во время компиляции.
         Install = {
             param($f)
+            # 22.12.2026 Detect однажды вернул пусто при живом MiKTeX, и Install запустил установщик
+            # поверх рабочего дерева. Существующее дерево не переустанавливается — только вручную.
+            if (Test-Path -LiteralPath "$MiKTeXBin\miktex.exe") { throw "MiKTeX уже в $MiKTeXBin, а Detect не распознал версию — разобрать вручную, не переустанавливать" }
             Invoke-Exe $f ("--unattended --shared --auto-install=no " +
                 "--common-install=`"$($MiKTeX.Install)`" --common-config=`"$($MiKTeX.Config)`" --common-data=`"$($MiKTeX.Data)`"") | Out-Null
             Add-MachinePath $MiKTeXBin
