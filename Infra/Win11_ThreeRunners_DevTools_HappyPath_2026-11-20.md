@@ -650,6 +650,6 @@ powershell.exe -NoProfile -ExecutionPolicy Bypass `
 | `TeXUser` | **PASS полностью** (RDP, неповышенный PS): первый прогон `report-TeXUser-20261221-184029.json` — обязательный набор + `TEX_PDF_SMOKE` PASS, дополнительные `beamer`/`microtype`/`tikz-3dplot` DEFERRED из-за зеркала CTAN с истёкшим сертификатом; после закрепления зеркала `ftp.fau.de` повторный прогон `report-TeXUser-20261221-223945.json` — все шаги PASS, включая `MIKTEX_OPTIONAL` и `MIKTEX_REPOSITORY` (см. 13.3) |
 | GitHub Online/Idle ×3 | не подтверждено |
 | trusted `workflow_dispatch` ×3, `TOOL_FOUND` внутри job | не выполнено; службы стартовали после Install, но без перезагрузки Windows — см. раздел 7 |
-| Старые службы на `VM-326272` | остановить после `-Replace` |
+| Старые службы на `VM-326272` | хост недоступен; прежние регистрации аннулированы ключом `-Replace`, дополнительная остановка не требуется |
 
 Критерий закрытия — тот же, что выше: `Install PASS` + `TeXUser PASS` + `Online/Idle ×3` + `workflow_dispatch PASS ×3`. На 21.12.2026 выполнены первые два.

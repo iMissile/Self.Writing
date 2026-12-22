@@ -137,7 +137,7 @@ Host win11-runners
 
 | Шаг | Результат |
 |---|---|
-| `00-Enable-OpenSSH.ps1` | `SSH_BOOTSTRAP_PASS` после ~1,5 ч Windows Update + перезагрузки; вход по ключу работает; **вход по паролю пока оставлен** (решение владельца) |
+| `00-Enable-OpenSSH.ps1` | `SSH_BOOTSTRAP_PASS` после ~1,5 ч Windows Update + перезагрузки; вход по ключу работает; **вход по паролю пока оставлен** (решение владельца). Закрыть позже: `ssh win11-runners "& 'C:\Setup\win11-runners-setup\00-Enable-OpenSSH.ps1' -DisablePasswordAuth"` |
 | `01-Preflight-And-Time.ps1 -FixTime -SetUtcTimeZone` | `PREFLIGHT_PASS`, сдвиг 0,9 с |
 | `04-Install-DevTools.ps1 -Mode Install` | 23/23 компонента OK, `RUST_MSVC_SMOKE` / `NSIS_SMOKE` / `INNO_SMOKE` — PASS (подробно — DevTools-runbook, раздел 13) |
 | `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
