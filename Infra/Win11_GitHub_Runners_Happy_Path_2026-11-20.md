@@ -142,7 +142,8 @@ Host win11-runners
 | `04-Install-DevTools.ps1 -Mode Install` | 23/23 компонента OK, `RUST_MSVC_SMOKE` / `NSIS_SMOKE` / `INNO_SMOKE` — PASS (подробно — DevTools-runbook, раздел 13) |
 | `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
 | `03-Test-Win11Runners.ps1` | `3 × READY / Running / Auto / .\admin` — `LOCAL_READY_PASS` |
-| GitHub Online/Idle, smoke workflow | **не подтверждено** — проверить в UI |
+| GitHub Online/Idle (22.12.2026) | **PASS** через `gh api` с рабочей станции: `win11-tikzarium`, `win11-flowbridge`, `win11-whereisit` — все `status=online, busy=false` с метками `self-hosted,Windows,X64,win11-*` |
+| Smoke `workflow_dispatch` ×3 | не выполнен — запустить вручную из `main` по каждому репозиторию |
 | `04-Install-DevTools.ps1 -Mode TeXUser` | **PASS полностью**: обязательный и дополнительный наборы MiKTeX установлены, `TEX_PDF_SMOKE` PASS, зеркало закреплено за `ftp.fau.de` (DevTools-runbook, 13.3–13.4) |
 | Повторная приёмка после перезагрузки | `03-Test` — `LOCAL_READY_PASS`; `04 -Mode Audit` — `DEVTOOLS_AUDIT_PASS` (23/23 + WebView2 + OpenSSH) |
 | Часовой пояс и время | `Russian Standard Time` (UTC+3); `w32tm /resync /force` OK, сдвиг с GitHub 2,8 с |
@@ -150,6 +151,17 @@ Host win11-runners
 | Полный языковой пакет ru-RU | **не установлен**: `Install-Language` дважды → `0x800F081F CBS_E_SOURCE_MISSING` (стейджеру не хватает RTM `*.Resources` версии .1); та же ошибка при установке KB5143579 через WU (под SYSTEM скачан, установка упала в CBS); в `Servicing\MumX` только контейнер 10251 — цепочка re-servicing от RTM на образе разорвана; `DISM /RestoreHealth` → `0x800F0915`, при этом Manifest Corruption = 0 (12 повреждённых payload к языку отношения не имеют). Решение владельца от 21.12.2026: **только клавиатура** — `ru` вторым в списке языков пользователя, раскладка `0419:00000419`, интерфейс остаётся en-US |
 
 DevTools ставились **до** регистрации runner'ов. Перезагрузка после установки выполнена владельцем: службы поднялись в `Auto` (локальная приёмка автозапуска по разделу 5.4 пройдена), но видят ли jobs новые инструменты — **не доказано**: проверить `TOOL_FOUND` в smoke workflow.
+
+**Проверка GitHub с рабочей станции (не с сервера).** На сервере `gh` стоит, но авторизовывать его личным токеном там **нельзя**: runner'ы работают под тем же `Admin`, и любой job получит доступ к `~/.config/gh/hosts.yml`. Для проверок и запусков с рабочей станции:
+
+```powershell
+winget install --id GitHub.cli -e --accept-source-agreements --accept-package-agreements
+# При вопросе про Git credential helper выбрать «Continue without it», чтобы не трогать системный GCM
+& 'C:\Program Files\GitHub CLI\gh.exe' auth login -h github.com -p https -w -s repo,workflow
+foreach ($r in @('i-shutov/tikzarium','i-shutov/flowbridge','i-shutov/whereisit-ai')) {
+    & 'C:\Program Files\GitHub CLI\gh.exe' api "repos/$r/actions/runners" --jq '.runners[] | "\(.name) | status=\(.status) | busy=\(.busy) | labels=\([.labels[].name] | join(","))"'
+}
+```
 
 ## 2. Preflight: хост, права, сеть, время
 
