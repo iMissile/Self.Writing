@@ -137,7 +137,7 @@ Host win11-runners
 
 | Шаг | Результат |
 |---|---|
-| `00-Enable-OpenSSH.ps1` | `SSH_BOOTSTRAP_PASS` после ~1,5 ч Windows Update + перезагрузки; вход по ключу работает; **вход по паролю пока оставлен** (решение владельца). Закрыть позже: `ssh win11-runners "& 'C:\Setup\win11-runners-setup\00-Enable-OpenSSH.ps1' -DisablePasswordAuth"` |
+| `00-Enable-OpenSSH.ps1` | `SSH_BOOTSTRAP_PASS` после ~1,5 ч Windows Update + перезагрузки; вход по ключу работает. 22.12.2026 после серии сбросов SSH (`Connection reset` после `USERAUTH_REQUEST`) в `sshd.log` (`DEBUG3`) выявлена причина: `LsaLogonUser() failed. User 'admin' Status: 0xC0000234` (`STATUS_ACCOUNT_LOCKED_OUT`) из-за перебора паролей с `103.214.74.136`. Учётная запись `Admin` разблокирована, вход по паролю закрыт (`00-Enable-OpenSSH.ps1 -DisablePasswordAuth`, `passwordauthentication no`), `HappService` на сервере остановлена и переведена в `Manual` |
 | `01-Preflight-And-Time.ps1 -FixTime -SetUtcTimeZone` | `PREFLIGHT_PASS`, сдвиг 0,9 с |
 | `04-Install-DevTools.ps1 -Mode Install` | 23/23 компонента OK, `RUST_MSVC_SMOKE` / `NSIS_SMOKE` / `INNO_SMOKE` — PASS (подробно — DevTools-runbook, раздел 13) |
 | `02-Install-Win11Runners.ps1 -Project all -Replace` | выполнен владельцем |
