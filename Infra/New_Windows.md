@@ -545,6 +545,9 @@ icacls.exe "E:\" /reset /T
 
 
 ## Настройка VPN и браузеров
+
+**Proxifier.** Актуальный профиль правил: [`Infra/proxifier_default.ppx`](proxifier_default.ppx). Снят с живого `C:\Users\Ilya\AppData\Roaming\Proxifier4\Profiles\Default.ppx` 24.12.2026; исходный файл от 18.12.2026. Прокси `VPS-SSH` — SOCKS5 `127.0.0.1:1080`. Через прокси: Codex/Cursor, Antigravity, Claude, Telegram, 1Password, Grok Bot. Direct: localhost и `ssh.exe`. Остальное — Direct.
+
 - [How to disable images in firefox](https://support.mozilla.org/en-US/questions/981640)
 - [How to turn off images in Firefox](https://www.ghacks.net/2015/03/24/how-to-turn-off-images-in-firefox/)
 - [Image Block add-on](https://addons.mozilla.org/en-US/firefox/addon/image-block/)
